@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Git Repo Summarization</title>
+    <style>
+        header {
+            width: 100%;
+            background-color: #001c34;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            box-sizing: border-box;
+            color: white;
+            height: 7.5%
+        }
+        
+        #sap-header {
+            display: flex;
+            align-items: center;
+        }
+        
+        #sap-logo {
+            height: 110px;
+            margin-right: 20px;
+        }
+
+        #gif {
+            height: 250px;
+            width: 30%;
+        }
+
+        body {
+            margin: 0;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        #container {
+            width: 100%;
+            height: 100%;
+            margin: auto;
+            overflow: hidden;
+            background-image: url('https://www.sipsynergy.co.uk/wp-content/uploads/2016/12/gradient-background-blue4.png');
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #result-container {
+            overflow-y: auto;
+            height: 92%;
+            width: 60%;
+            max-height: calc(100vh - 10px - 5px - 20px - 5px);
+            margin: 0 auto;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            background-color: #fff;
+            position: relative;
+        }
+
+        #result-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #result-container::-webkit-scrollbar-thumb {
+            background-color: #bbb;
+            border-radius: 4px;
+        }
+
+        #result-container::-webkit-scrollbar-track {
+            background-color: #f4f4f4;
+        }
+
+        #action-container {
+            display: flex;
+            align-items: flex-end;
+            margin-top: auto;
+        }
+
+        #form-container-summary,
+        #form-container-similarity {
+            display: none;
+            flex-direction: column;
+            width: 70%;
+            margin: 0 auto;
+            margin-top: 3px;
+        }
+
+        #form-container-summary form,
+        #form-container-similarity form {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 88%;
+            margin-top: 3px;
+            margin-bottom: 10px;
+            margin: 0 auto; /* Added margin for better separation */
+        }
+
+        input[type="text"],
+        textarea {
+            width: 90%;
+            padding: 10px;
+            margin-right: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+
+        textarea {
+            height: 40px; /* Increased height for better user experience */
+            resize: vertical; /* Allow vertical resizing */
+        }
+
+        input[type="submit"] {
+            background-color: #001c34;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #0056b3;
+        }
+
+        .user-message {
+            background-color: #fff;
+            color: #000;
+            margin-bottom: 10px;
+            padding: 5px;
+            border-radius: 5px;
+        }
+
+        .system-message {
+            background-color: #F1F9FC;
+            text-align: justify;
+            color: #000;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .typing-message {
+            background-color: white;
+            text-align: justify;
+            height: 2.5%;
+            color: #000;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .copy-button {
+            cursor: pointer;
+            padding: 5px;
+            background-color: #7D7E8C;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            position: absolute;
+            top: 5px;
+            right: 7px;
+        }
+
+        .copy-button:hover {
+            background-color: #0056b3;
+        }
+
+        .message-content {
+            /* Default styling for message content */
+            margin-top: 25px;
+        }
+
+        select {
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        table,
+        th,
+        td {
+            border: 1px solid #000;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            text-align: justify;
+            color: #000;
+        }
+
+        th {
+            background-color: #d3d3d3;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            border: 1px solid #000;
+            padding: 10px;
+            text-align: center;
+            color: #000;
+            font-size: 15px;
+            vertical-align: middle;
+            max-width: 200px;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .comparison-table th {
+            background-color: #d3d3d3;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        #action-selector {
+            padding: 10px;
+            font-size: 1.1em;
+            background-color: #001c34;
+            color: white;
+            margin-left: 20px;
+            margin-top: 7px;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #action-selector option {
+            background-color: #ffffff;
+            color: #000000; /* Text color for options */
+        }
+
+        /* Adjust the hover effect of options */
+        #action-selector option:hover {
+            background-color: #e0e0e0;
+            color: #000000;
+        }
+
+        #action-selector:hover {
+            background-color: #002f5d;
+        }
+        #header-title {
+            font-size: 1.5em;
+            margin-right: auto;
+            margin-left: 300px;
+            margin-top: 2px;
+            margin-bottom: 2px;
+            color: white
+        }
+
+        .scrollable-cell {
+            max-width: 300px;
+            max-height: 50px;
+            overflow: auto;
+            white-space: nowrap;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .scrollable-cell:hover {
+            overflow: auto;
+        }
+
+        .scrollable-cell::-webkit-scrollbar {
+            width: 5px;
+            height: 3px;
+        }
+
+        .scrollable-cell::-webkit-scrollbar-thumb {
+            background-color: #ccc;
+            border-radius: 1px;
+        }
+
+        .scrollable-cell::-webkit-scrollbar-track {
+            background-color: #f1f1f1;
+         }
+
+         .typing-indicator div {
+                width: 8px;
+                height: 8px;
+                margin: 0 2px;
+                background-image: url('https://www.sipsynergy.co.uk/wp-content/uploads/2016/12/gradient-background-blue4.png');
+                border-radius: 50%;
+          }
+
+         .timestamp {
+             display: block;
+                font-size: 0.8em;
+                color: #666;
+                margin-bottom: 5px;
+          }
+
+          .typing-indicator {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 20px;
+           }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div id="sap-header">
+            <img src="{{ url_for('static', filename='sap.png') }}" alt="SAP Logo" id="sap-logo">
+            <select id="action-selector">
+                <option value="summary">Generate Summary</option>
+                <option value="similarity">Check Similarity</option>
+                <option value="customsimilarity">Custom Similarity</option>
+            </select>
+            <div id="header-title-div" >
+                <h1 id="header-title">Smart Git Repo Summarization</h1>
+            </div>
+        </div>
+    </header>
+    <div id="container">
+
+        <div id="result-container">
+            <!-- Results will be dynamically added here -->
+        </div>
+
+        <div id="form-container-summary">
+            <form id="summary-form" action="/" method="post">
+                <input type="text" id="repo_url" name="repo_url" required size="50" placeholder="Enter a GitHub URL">
+                <input type="submit" id="submit-btn" value="Generate Summary">
+            </form>
+        </div>
+
+        <div id="form-container-similarity">
+            <form id="similarity-form" action="/similarity" method="post">
+                <input type="text" id="prediction_summary" name="prediction_summary" required
+                          placeholder="Enter Source URL">
+                <textarea id="reference_summary" name="reference_summary"
+                          placeholder='["Target_URL_1", "Target_URL_2", ...]'></textarea>
+                <input type="submit" id="check-btn" value="Check Similarity">
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const actionSelector = document.getElementById('action-selector');
+        const summaryFormContainer = document.getElementById('form-container-summary');
+        const similarityFormContainer = document.getElementById('form-container-similarity');
+        const summaryForm = document.getElementById('summary-form');
+        const similarityForm = document.getElementById('similarity-form');
+        const resultContainer = document.getElementById('result-container');
+        const repoUrlInput = document.getElementById('repo_url');
+        const sourceSummaryInput = document.getElementById('prediction_summary');
+        const targetSummaryInput = document.getElementById('reference_summary');
+
+        function toggleFormVisibility() {
+            // Clear the result container when action changes
+            resultContainer.innerHTML = '';
+
+            if (actionSelector.value === 'summary') {
+                summaryFormContainer.style.display = 'flex';
+                similarityFormContainer.style.display = 'none';
+                repoUrlInput.style.display = 'block';
+            } else if (actionSelector.value === 'similarity') {
+                summaryFormContainer.style.display = 'none';
+                similarityFormContainer.style.display = 'flex';
+                sourceSummaryInput.style.display = 'block';
+                targetSummaryInput.style.display = 'none';
+            } else if (actionSelector.value === 'customsimilarity') {
+                summaryFormContainer.style.display = 'none';
+                similarityFormContainer.style.display = 'flex';
+                sourceSummaryInput.style.display = 'block';
+                targetSummaryInput.style.display = 'block';
+            }
+        }
+
+        actionSelector.addEventListener('change', toggleFormVisibility);
+
+        // Initial setup based on the default selected option
+        toggleFormVisibility();
+
+        summaryForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            await handleSummarySubmit();
+        });
+
+        similarityForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            await handleSimilaritySubmit();
+        });
+
+        async function handleSummarySubmit() {
+            const formData = new FormData(summaryForm);
+            const url = formData.get('repo_url');
+
+            try {
+                // Display user input (URL) immediately
+                const userMessageDiv = createMessageDiv(`URL : ${url}`, "user-message");
+                resultContainer.appendChild(userMessageDiv);
+                showTypingIndicator();
+
+                // Clear the input field
+                repoUrlInput.value = '';
+
+                const response = await fetch('/', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const summaryText = await response.text();
+
+                if (summaryText) {
+                    // Display system response (Summary)
+                    const systemMessageDiv = createMessageDiv(summaryText, "system-message");
+                    resultContainer.appendChild(systemMessageDiv);
+                }
+
+                summaryForm.reset();
+            } catch (error) {
+                console.error('Error:', error);
+                displayError(error.message);
+            }finally {
+                hideTypingIndicator();
+            }
+        }
+
+        async function handleSimilaritySubmit() {
+            const formData = new FormData(similarityForm);
+            const sourceSummary = formData.get('prediction_summary').trim();
+            let targetSummaries;
+
+            try {
+                targetSummaries = JSON.parse(formData.get('reference_summary').trim());
+            } catch (error) {
+                targetSummaries = [];
+            }
+
+            const requestBody = {
+                prediction_summary: sourceSummary,
+                reference_summary: targetSummaries
+            };
+
+            try {
+                // Display user input (Summaries) immediately
+                const sourceMessageDiv = createMessageDiv(`Source URL: ${sourceSummary}`, "user-message");
+                resultContainer.appendChild(sourceMessageDiv);
+                showTypingIndicator();
+
+<!--                if (targetSummaries.length > 0) {-->
+<!--                    targetSummaries.forEach((summary, index) => {-->
+<!--                        const targetMessageDiv = createMessageDiv(`Target URL ${index + 1}: ${summary}`, "user-message");-->
+<!--                        resultContainer.appendChild(targetMessageDiv);-->
+<!--                    });-->
+<!--                showTypingIndicator();-->
+<!--                }-->
+
+                const response = await fetch('/similarity', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const results = await response.json();
+
+                if (results && results.length > 0) {
+                    // Create a container for the result
+                    const resultItemContainer = document.createElement('div');
+                    resultItemContainer.classList.add('system-message');
+
+                    // Create a table to display the comparison
+                    const table = document.createElement('table');
+                    table.classList.add('comparison-table');
+
+                    // Create the table headers
+                    const thead = document.createElement('thead');
+                    const headerRow = document.createElement('tr');
+                    ['Source URL', 'Target URL', 'Similarity (in %)'].forEach(
+                        (headerText) => {
+                            const th = document.createElement('th');
+                            th.textContent = headerText;
+                            headerRow.appendChild(th);
+                        }
+                    );
+                    thead.appendChild(headerRow);
+                    table.appendChild(thead);
+
+                    // Create the table body
+                    const tbody = document.createElement('tbody');
+                    results.sort((a, b) => b.embedding_metrics.cosine - a.embedding_metrics.cosine);
+                    results.forEach((item, index) => {
+                        const resultRow = document.createElement('tr');
+
+                        const predictionCell = document.createElement('td');
+                        predictionCell.textContent = item.source_url;
+                        predictionCell.classList.add('scrollable-cell');
+                        predictionCell.addEventListener('click', function() {
+                            window.open(item.source_url, '_blank');
+                            predictionCell.style.color = 'blue';
+                        });
+                        resultRow.appendChild(predictionCell);
+
+                        const referenceCell = document.createElement('td');
+                        referenceCell.textContent = item.target_url;
+                        referenceCell.classList.add('scrollable-cell');
+                        referenceCell.addEventListener('click', function() {
+                            window.open(item.target_url, '_blank');
+                            referenceCell.style.color = 'blue';
+                        });
+                        resultRow.appendChild(referenceCell);
+
+                        const cosineCell = document.createElement('td');
+                        cosineCell.textContent = Math.floor(item.embedding_metrics.cosine) +'%';
+                        resultRow.appendChild(cosineCell);
+
+                        tbody.appendChild(resultRow);
+                    });
+
+                    table.appendChild(tbody);
+                    resultItemContainer.appendChild(table);
+                    resultContainer.appendChild(resultItemContainer);
+                } else {
+                    displayError('No results found.');
+                }
+
+                similarityForm.reset();
+            } catch (error) {
+                console.error('Error:', error);
+                displayError(error.message);
+            }finally {
+                hideTypingIndicator();
+            }
+        }
+
+        function createMessageDiv(message, className) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add(className);
+
+            if (className === "system-message") {
+                // Create copy button
+                const copyButton = document.createElement('button');
+                copyButton.classList.add('copy-button');
+                copyButton.textContent = 'Copy';
+                copyButton.addEventListener('click', function () {
+                    copyToClipboard(message);
+                });
+                messageDiv.appendChild(copyButton);
+            }
+
+            // Create message content
+            const messageContent = document.createElement('div');
+            messageContent.innerHTML = message.replace(/\n/g, '<br>');
+            if (className === "system-message") {
+                messageContent.classList.add('message-content');
+            }
+            messageDiv.appendChild(messageContent);
+
+            return messageDiv;
+        }
+
+        function createTypingIndicator() {
+            const typingElement = document.createElement('div');
+            typingElement.classList.add('typing-message');
+            typingElement.innerHTML = `
+                <div class="typing-indicator">
+                    <img src="{{ url_for('static', filename='output-onlinegiftools.gif') }}" alt="GIF" id="gif">
+                </div>
+            `;
+            return typingElement;
+        }
+
+        function showTypingIndicator() {
+            const typingDiv = createTypingIndicator();
+            typingDiv.id = 'typing-indicator';
+            resultContainer.appendChild(typingDiv);
+        }
+
+        function hideTypingIndicator() {
+            const typingDiv = document.getElementById('typing-indicator');
+            if (typingDiv) {
+                resultContainer.removeChild(typingDiv);
+            }
+        }
+
+        function displayError(errorMessage) {
+            const errorDiv = createMessageDiv(`Error: ${errorMessage}`, "system-message");
+            resultContainer.appendChild(errorDiv);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(
+                function () {
+                    alert('Copied to clipboard!');
+                },
+                function (err) {
+                    alert('Could not copy text: ', err);
+                }
+            );
+        }
+
+        // Initialize the correct form display based on the default action
+        actionSelector.dispatchEvent(new Event('change'));
+    </script>
+</body>
+</html>

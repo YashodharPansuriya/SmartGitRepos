@@ -1,0 +1,13 @@
+File: Dockerfile
+This Dockerfile is used to create a Docker image for a Python-based web application, specifically a Flask application. Flask is a micro web framework written in Python.
+
+The Dockerfile starts with specifying the base image as Python 3.9 on Debian Buster. The working directory is set to /app. It then copies the requirements.txt file from the current directory to the Docker image. The requirements.txt file typically contains a list of Python packages that the application depends on.
+
+The Dockerfile then runs pip3 install to install these dependencies. The --no-cache-dir option is used to keep the image size small. It then copies the rest of the application code into the Docker image.
+
+The environment variable FLASK_RUN_HOST is set to 0.0.0.0, which means the Flask application will be accessible from any IP address, not just localhost. The Docker image exposes port 5000, which is the default port that Flask applications listen on.
+
+The CMD instruction specifies the command to run when the Docker container is started, which in this case is "flask run", the command to start a Flask development server.
+
+The main goal of this Dockerfile is to create a Docker image that can run a Flask application. This Docker image can be used in any situation where you want to deploy a Flask application in a containerized environment, such as in a Kubernetes cluster or a cloud-based container service. It is particularly useful in situations where you want to ensure a consistent environment for your application, regardless of where it is deployed.
+--------------------------------------------------

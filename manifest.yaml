@@ -1,0 +1,12 @@
+---
+applications:
+- name: SmartGitRepo
+  memory: 1536M
+  instances: 1
+  health-check-type: http
+  health-check-http-endpoint: /health
+  health-check-timeout: 120
+  disk_quota: 4096M
+  buildpacks:
+    - python_buildpack
+  command: gunicorn --timeout 120 main:app
