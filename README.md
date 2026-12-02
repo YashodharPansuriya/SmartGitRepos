@@ -12,7 +12,7 @@ Welcome to **SmartGitRepo**, an innovative tool designed to help you manage your
 3. Similarity Analysis of Git Repositories in percentage.
 3. Efficient Data Storage and Analyzer.
 5. Easy steps to do initial set up & User-Friendly UI for all.
-6. BTP Configuration & Integration with SAP AI Core LLMs.
+6. Configuration & Integration with AI Core LLMs.
 
 # Architecture
 
